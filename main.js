@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMenuTabs();
   initGalleryLightbox();
   initEnquiryForm();
+  initScrollAnimations();
 });
 
 /**
@@ -181,15 +182,35 @@ function initEnquiryForm() {
       return;
     }
 
-    const msg = `Hello Yummyo Restaurant!%0A*Enquiry:* ${encodeURIComponent(type)}%0A*Name:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}%0A*Guests/Portions:* ${encodeURIComponent(guests)}%0A*Date & Time:* ${encodeURIComponent(date)} (${encodeURIComponent(time)})${notes ? `%0A*Notes:* ${encodeURIComponent(notes)}` : ''}`;
-    const waUrl = `https://wa.me/919988131372?text=${msg}`;
+    const message = [
+      'Hello Yummyo Restaurant!',
+      `Enquiry: ${type}`,
+      `Name: ${name}`,
+      `Phone/WhatsApp: ${phone}`,
+      `Guests / portions: ${guests}`,
+      `Date: ${date}`,
+      `Preferred time: ${time}`,
+      notes ? `Notes: ${notes}` : ''
+    ].filter(Boolean).join('\n');
+    const waUrl = `https://wa.me/919988131372?text=${encodeURIComponent(message)}`;
+
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
 
     if (successBox) {
-      successBox.innerHTML = `
-        <strong>Thank you, ${name}!</strong>
-        <p style="margin:0.35rem 0 0.75rem 0;font-size:0.9rem;">Your enquiry is ready. Tap below to send it directly to our restaurant desk on WhatsApp for quick confirmation:</p>
-        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="padding:0.55rem 1rem;font-size:0.875rem;">Send via WhatsApp</a>
-      `;
+      const greeting = document.createElement('strong');
+      greeting.textContent = `Thank you, ${name}!`;
+
+      const instructions = document.createElement('p');
+      instructions.textContent = 'WhatsApp is open with your enquiry ready. Tap Send there to message the restaurant.';
+
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = waUrl;
+      fallbackLink.target = '_blank';
+      fallbackLink.rel = 'noopener noreferrer';
+      fallbackLink.className = 'btn btn-whatsapp';
+      fallbackLink.textContent = 'Open WhatsApp to send';
+
+      successBox.replaceChildren(greeting, instructions, fallbackLink);
       successBox.style.display = 'block';
     }
 
@@ -197,5 +218,34 @@ function initEnquiryForm() {
     if (dateInput) {
       dateInput.value = new Date().toISOString().split('T')[0];
     }
+  });
+}
+
+function initScrollAnimations() {
+  const targets = document.querySelectorAll([
+    '.page-banner .container',
+    'main > section:not(.hero)',
+    '.category-tile',
+    '.menu-highlight-card',
+    '.info-box',
+    '.craft-card',
+    '.gallery-photo-group',
+    '.contact-grid > *'
+  ].join(','));
+
+  if (!targets.length || !('IntersectionObserver' in window)
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      currentObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+  targets.forEach(target => {
+    target.classList.add('scroll-reveal');
+    observer.observe(target);
   });
 }

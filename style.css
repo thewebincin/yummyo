@@ -1171,9 +1171,9 @@ h1, h2, h3, h4 {
 
 .menu-board-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2rem;
-  max-width: 1000px;
+  grid-template-columns: minmax(0, 620px);
+  justify-content: center;
+  max-width: 100%;
   margin: 0 auto;
 }
 
@@ -2843,5 +2843,25 @@ body {
   .brand-mark {
     width: 44px;
     height: 44px;
+  }
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
